@@ -1,0 +1,5 @@
+kaggle-environments==1.32.7
+kaggle==2.2.4
+numpy
+pandas
+matplotlib

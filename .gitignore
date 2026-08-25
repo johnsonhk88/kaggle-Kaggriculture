@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+kaggriculture-data/
+replays/
+logs/
+*.json
+replay.json
+*.tar.gz
+submission.tar.gz
+.vscode/
+.idea/
+.DS_Store
+/tmp/
