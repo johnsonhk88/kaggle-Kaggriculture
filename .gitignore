@@ -1,10 +1,12 @@
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
 .venv/
 venv/
 kaggriculture-data/
 replays/
 logs/
+experiment/results/
 *.json
 replay.json
 *.tar.gz

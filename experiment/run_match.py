@@ -9,12 +9,30 @@ import argparse
 import json
 from kaggle_environments import make
 
+def load_agent(spec):
+    """Return an agent callable for: 'name' (starter/random/pass), 'path.py', or 'path.ipynb'."""
+    if not isinstance(spec, str):
+        return spec
+    if spec.endswith(".ipynb"):
+        import ast as _ast
+        nb = json.load(open(spec))
+        parts = []
+        for cell in nb.get("cells", []):
+            if cell.get("cell_type") != "code":
+                continue
+            if "agent" in cell.get("metadata", {}).get("tags", []):
+                parts.append("".join(cell.get("source", [])))
+        ns = {}
+        exec(compile("\n".join(parts), spec, "exec"), ns)
+        return ns["agent"]
+    return spec
+
 def run_one(agent1="main.py", agent2="starter", seed=None, episode_steps=720, debug=False):
     cfg = {"episodeSteps": episode_steps}
     if seed is not None:
         cfg["seed"] = seed
     env = make("kaggriculture", configuration=cfg, debug=debug)
-    env.run([agent1, agent2])
+    env.run([load_agent(agent1), load_agent(agent2)])
     # rewards are final money
     final = env.steps[-1]
     r0 = final[0].reward
@@ -31,7 +49,7 @@ def run_one(agent1="main.py", agent2="starter", seed=None, episode_steps=720, de
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--agent1", default="main.py")
+    ap.add_argument("--agent1", default="agent_dev.ipynb", help="path to .py/.ipynb, or name (starter|random|pass)")
     ap.add_argument("--vs", default="starter", help="second agent: starter|random|pass|path")
     ap.add_argument("--episodes", type=int, default=5)
     ap.add_argument("--seed", type=int, default=0)
